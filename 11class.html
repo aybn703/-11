@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>11班生日日历</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            color: #4a69bd;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        
+        .subtitle {
+            color: #6a89cc;
+            font-size: 1.2rem;
+        }
+        
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .month-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .month-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .month-title {
+            color: #4a69bd;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .birthday-list {
+            list-style: none;
+        }
+        
+        .birthday-item {
+            padding: 10px 0;
+            border-bottom: 1px dashed #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .birthday-item:hover {
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            padding-left: 10px;
+        }
+        
+        .birthday-name {
+            font-weight: 500;
+        }
+        
+        .birthday-date {
+            color: #6a89cc;
+            font-size: 0.9rem;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: popIn 0.3s ease;
+        }
+        
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .modal h2 {
+            color: #4a69bd;
+            margin-bottom: 15px;
+        }
+        
+        .modal p {
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+        
+        .close-btn {
+            background: #4a69bd;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s;
+        }
+        
+        .close-btn:hover {
+            background: #3c5aa8;
+        }
+        
+        .birthday-cake {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            animation: bounce 1s infinite alternate;
+        }
+        
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-10px); }
+        }
+        
+        .current-month {
+            border-left: 5px solid #4a69bd;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #6a89cc;
+            font-size: 0.9rem;
+        }
+        
+        /* 彩蛋样式 */
+        .special-effect {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            font-size: 2rem;
+            animation: floatUp 3s forwards;
+        }
+        
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) scale(0.5);
+                opacity: 0;
+            }
+        }
+        
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            animation: confettiFall 5s linear forwards;
+            z-index: 9998;
+        }
+        
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-10px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        .special-modal {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            border: 3px solid #ff6b6b;
+        }
+        
+        .special-modal h2 {
+            color: #ff6b6b;
+        }
+        
+        .special-modal .birthday-cake {
+            animation: spin 2s infinite linear;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .birthday-count {
+            display: inline-block;
+            background: #4a69bd;
+            color: white;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            text-align: center;
+            line-height: 25px;
+            margin-left: 5px;
+            font-size: 0.8rem;
+        }
+        
+        .search-container {
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .search-box {
+            padding: 10px 15px;
+            width: 300px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+        
+        .search-box:focus {
+            border-color: #4a69bd;
+            box-shadow: 0 0 0 2px rgba(74, 105, 189, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>11班生日日历</h1>
+            <p class="subtitle">记录我们共同的成长时光</p>
+            
+            <div class="search-container">
+                <input type="text" class="search-box" id="searchBox" placeholder="搜索同学姓名...">
+            </div>
+        </header>
+        
+        <div class="calendar" id="calendar">
+            <!-- 月份卡片将通过JavaScript动态生成 -->
+        </div>
+        
+        <footer>
+            <p>祝11班全体同学生日快乐，前程似锦！</p>
+        </footer>
+    </div>
+    
+    <div class="modal" id="birthdayModal">
+        <div class="modal-content">
+            <div class="birthday-cake">🎂</div>
+            <h2 id="modalTitle">生日快乐！</h2>
+            <p id="modalMessage">祝同学生日快乐！</p>
+            <button class="close-btn" id="closeModal">关闭</button>
+        </div>
+    </div>
+
+    <script>
+        // 生日数据（包含新增的同学）
+        const birthdays = [
+            { name: "包银亮", date: "2008-07-31" },
+            { name: "王瑞", date: "2007-12-21" },
+            { name: "潘尹博", date: "2008-05-30" },
+            { name: "丁晓彤", date: "2009-01-03" },
+            { name: "孙思艺", date: "2008-06-09" },
+            { name: "张乔蕊", date: "2008-12-28" },
+            { name: "张子豪", date: "2008-12-24" },
+            { name: "常欣钰", date: "2009-02-02" },
+            { name: "马紫轩", date: "2008-11-01" },
+            { name: "马康", date: "2009-02-05" },
+            { name: "尚文琪", date: "2008-11-02" },
+            { name: "马薇", date: "2008-10-16" },
+            { name: "何欣潼", date: "2009-04-11" },
+            { name: "卡荣雪", date: "2008-03-24" },
+            { name: "马艳阳", date: "2008-12-21" },
+            { name: "马克", date: "2009-01-31" },
+            { name: "王乐强", date: "2009-01-28" },
+            { name: "祁筱蝶", date: "2009-02-12" },
+            { name: "徐静茹", date: "2008-09-15" },
+            { name: "喻星怡", date: "2008-05-23" },
+            { name: "丁梦琪", date: "2008-10-05" },
+            { name: "张彩妮", date: "2008-09-15" },
+            { name: "哈晓雪", date: "2009-01-10" },
+            { name: "马宣", date: "2008-03-21" },
+            { name: "张佳", date: "2009-02-06" },
+            { name: "姬雅飞", date: "2008-07-14" },
+            { name: "马瑞", date: "2008-09-06" },
+            { name: "杨淑雯", date: "2008-12-22" },
+            { name: "叶翔", date: "2008-11-10" },
+            { name: "马思瑞", date: "2007-12-23" },
+            { name: "陈圆丽", date: "2008-08-16" },
+            { name: "杨蓉蓉", date: "2008-09-28" },
+            { name: "巴合伙加·阿哈提", date: "2008-01-04" },
+            { name: "李娜·阿布巴里", date: "2008-02-06" },
+            { name: "阿依贲·沙依甫", date: "2008-05-14" },
+            { name: "朱单彤", date: "2008-02-12" },
+            { name: "古丽尼尕尔·玉苏甫江", date: "2009-02-16" },
+            { name: "拉胜·吾拉别克", date: "2008-04-24" },
+            { name: "艾尔夏提·牙合甫", date: "2008-11-28" },
+            { name: "聪古拉·吐尔得汉", date: "2008-06-20" },
+            { name: "谢伊代·夏义丁", date: "2009-01-06" },
+            { name: "那扎尔别克·木哈买提", date: "2008-10-14" },
+            { name: "哈力恰·阿布都热合曼", date: "2007-01-15" },
+            { name: "马新婷", date: "2008-09-17" },
+            { name: "塔依别克·黑扎提", date: "2008-07-07" },
+            { name: "马雪涛", date: "2009-02-12" },
+            { name: "恩卡尔·阿依提哈吉", date: "2008-12-14" },
+            { name: "麦菲娜·阿不拉海提", date: "2009-02-01" },
+            { name: "武桐雨", date: "2009-04-20" }
+        ];
+
+        // 获取当前日期
+        const today = new Date();
+        const currentMonth = today.getMonth(); // 0-11
+        const currentYear = today.getFullYear();
+        
+        // 生成从今年今天到明年今天的月份
+        function generateMonths() {
+            const calendar = document.getElementById('calendar');
+            calendar.innerHTML = '';
+            
+            // 创建12个月的卡片
+            for (let i = 0; i < 12; i++) {
+                const monthDate = new Date(currentYear, currentMonth + i, 1);
+                const monthName = monthDate.toLocaleString('zh-CN', { month: 'long' });
+                const year = monthDate.getFullYear();
+                
+                const monthCard = document.createElement('div');
+                monthCard.className = 'month-card';
+                
+                // 如果是当前月，添加特殊样式
+                if (i === 0) {
+                    monthCard.classList.add('current-month');
+                }
+                
+                const monthTitle = document.createElement('h2');
+                monthTitle.className = 'month-title';
+                monthTitle.textContent = `${year}年${monthName}`;
+                
+                const birthdayList = document.createElement('ul');
+                birthdayList.className = 'birthday-list';
+                
+                // 过滤出这个月的生日
+                const monthBirthdays = birthdays.filter(birthday => {
+                    const birthDate = new Date(birthday.date);
+                    return birthDate.getMonth() === monthDate.getMonth();
+                });
+                
+                // 按日期排序
+                monthBirthdays.sort((a, b) => {
+                    return new Date(a.date).getDate() - new Date(b.date).getDate();
+                });
+                
+                // 添加生日到列表
+                monthBirthdays.forEach(birthday => {
+                    const birthDate = new Date(birthday.date);
+                    const listItem = document.createElement('li');
+                    listItem.className = 'birthday-item';
+                    
+                    const nameSpan = document.createElement('span');
+                    nameSpan.className = 'birthday-name';
+                    nameSpan.textContent = birthday.name;
+                    
+                    const dateSpan = document.createElement('span');
+                    dateSpan.className = 'birthday-date';
+                    dateSpan.textContent = `${birthDate.getMonth() + 1}月${birthDate.getDate()}日`;
+                    
+                    listItem.appendChild(nameSpan);
+                    listItem.appendChild(dateSpan);
+                    
+                    // 添加点击事件
+                    listItem.addEventListener('click', () => {
+                        showBirthdayMessage(birthday);
+                    });
+                    
+                    birthdayList.appendChild(listItem);
+                });
+                
+                // 如果没有生日，显示提示
+                if (monthBirthdays.length === 0) {
+                    const emptyItem = document.createElement('li');
+                    emptyItem.className = 'birthday-item';
+                    emptyItem.textContent = '本月没有同学生日';
+                    emptyItem.style.justifyContent = 'center';
+                    emptyItem.style.cursor = 'default';
+                    birthdayList.appendChild(emptyItem);
+                }
+                
+                monthCard.appendChild(monthTitle);
+                monthCard.appendChild(birthdayList);
+                calendar.appendChild(monthCard);
+            }
+        }
+        
+        // 显示生日祝福弹窗
+        function showBirthdayMessage(birthday) {
+            const modal = document.getElementById('birthdayModal');
+            const modalContent = modal.querySelector('.modal-content');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalMessage = document.getElementById('modalMessage');
+            const cake = modal.querySelector('.birthday-cake');
+            
+            const birthDate = new Date(birthday.date);
+            const birthMonth = birthDate.getMonth() + 1;
+            const birthDay = birthDate.getDate();
+            
+            // 检查是否是特殊同学
+            if (birthday.name === "阿依贲·沙依甫") {
+                // 特殊彩蛋效果
+                modalContent.classList.add('special-modal');
+                createSpecialEffects();
+                
+                modalTitle.textContent = `🎉 特别祝福：${birthday.name}同学 🎉`;
+                modalMessage.textContent = `今天是${birthMonth}月${birthDay}日，祝${birthday.name}同学生日快乐！你是我们班的特别之星，愿你的每一天都充满惊喜和欢乐！`;
+                
+                // 更改蛋糕表情
+                cake.textContent = "🎉";
+            } else {
+                modalContent.classList.remove('special-modal');
+                modalTitle.textContent = `祝${birthday.name}同学生日快乐！`;
+                
+                // 随机选择一条祝福语
+                const messages = [
+                    `今天是${birthMonth}月${birthDay}日，祝${birthday.name}同学生日快乐，天天开心！`,
+                    `愿${birthday.name}同学生日快乐，学业进步，前程似锦！`,
+                    `祝${birthday.name}同学生日快乐，愿你的每一天都充满阳光和欢笑！`,
+                    `生日快乐，${birthday.name}同学！愿你的未来如星辰大海般璀璨！`,
+                    `祝${birthday.name}同学生日快乐，愿你的梦想都能实现，每一天都精彩！`
+                ];
+                
+                const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+                modalMessage.textContent = randomMessage;
+                
+                // 恢复蛋糕表情
+                cake.textContent = "🎂";
+            }
+            
+            modal.style.display = 'flex';
+        }
+        
+        // 创建特殊彩蛋效果
+        function createSpecialEffects() {
+            // 创建彩色纸屑效果
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.backgroundColor = getRandomColor();
+                    confetti.style.width = Math.random() * 10 + 5 + 'px';
+                    confetti.style.height = Math.random() * 10 + 5 + 'px';
+                    document.body.appendChild(confetti);
+                    
+                    // 移除元素
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, 5000);
+                }, i * 50);
+            }
+            
+            // 创建漂浮表情效果
+            const emojis = ["🎉", "🎊", "🎁", "✨", "🌟", "💫", "🥳", "🎈"];
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    const effect = document.createElement('div');
+                    effect.className = 'special-effect';
+                    effect.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    effect.style.left = Math.random() * 100 + 'vw';
+                    effect.style.fontSize = (Math.random() * 2 + 1) + 'rem';
+                    document.body.appendChild(effect);
+                    
+                    // 移除元素
+                    setTimeout(() => {
+                        effect.remove();
+                    }, 3000);
+                }, i * 150);
+            }
+        }
+        
+        // 获取随机颜色
+        function getRandomColor() {
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57', '#ff9ff3', '#54a0ff', '#5f27cd'];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+        
+        // 关闭弹窗
+        document.getElementById('closeModal').addEventListener('click', function() {
+            document.getElementById('birthdayModal').style.display = 'none';
+        });
+        
+        // 点击弹窗外部关闭
+        window.addEventListener('click', function(event) {
+            const modal = document.getElementById('birthdayModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+        
+        // 搜索功能
+        document.getElementById('searchBox').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const birthdayItems = document.querySelectorAll('.birthday-item');
+            
+            birthdayItems.forEach(item => {
+                const name = item.querySelector('.birthday-name').textContent.toLowerCase();
+                if (name.includes(searchTerm)) {
+                    item.style.display = 'flex';
+                    // 高亮显示匹配的文本
+                    const nameSpan = item.querySelector('.birthday-name');
+                    const originalName = nameSpan.textContent;
+                    const regex = new RegExp(`(${searchTerm})`, 'gi');
+                    nameSpan.innerHTML = originalName.replace(regex, '<mark>$1</mark>');
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+        
+        // 初始化日历
+        generateMonths();
+    </script>
+</body>
+</html>
